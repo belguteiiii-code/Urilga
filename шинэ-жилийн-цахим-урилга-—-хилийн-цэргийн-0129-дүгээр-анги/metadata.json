@@ -1,0 +1,6 @@
+{
+  "name": "Шинэ жилийн цахим урилга — Хилийн цэргийн 0129 дүгээр анги",
+  "description": "Хилийн цэргийн 0129 дүгээр ангийн шинэ жилийн баярын цэнгүүний автоматаар гүйдэг, хөгжимтэй, хөдөлгөөнт цахим урилга.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
