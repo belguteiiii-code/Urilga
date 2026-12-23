@@ -49,7 +49,7 @@ export function CountdownTimer({ targetDateIso }: CountdownTimerProps) {
 
   if (timeLeft.reached) {
     return (
-      <div className="mx-auto mt-10 max-w-md border-y border-[#E5C168]/35 py-4 text-center">
+      <div className="mx-auto mt-10 max-w-md border-y border-[#F5C542]/40 py-4 text-center">
         <p
           className="text-gold-gradient gold-glow-text text-xl font-semibold tracking-[0.06em]"
           style={{ fontFamily: 'var(--font-display)' }}
@@ -68,26 +68,26 @@ export function CountdownTimer({ targetDateIso }: CountdownTimerProps) {
   ];
 
   return (
-    <div className="mx-auto mt-10 w-full max-w-lg" aria-label="Баярын ёслол болох хугацаа">
+    <div className="mx-auto mt-10 w-full" aria-label="Баярын ёслол болох хугацаа">
       <div className="mb-4 flex items-center justify-center gap-3">
-        <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#E5C168]/65" aria-hidden="true" />
-        <p className="text-[11px] font-medium tracking-[0.2em] text-[#F5D98B] sm:text-xs">
+        <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#F5C542]/75" aria-hidden="true" />
+        <p className="text-xs font-medium tracking-[0.2em] text-[#FFE58F]">
           Баярын ёслол болох хугацаа
         </p>
-        <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#E5C168]/65" aria-hidden="true" />
+        <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#F5C542]/75" aria-hidden="true" />
       </div>
 
-      <div className="invitation-foil-frame relative overflow-hidden rounded-sm">
-        <div className="grid grid-cols-4 divide-x divide-[#E5C168]/18 bg-[#051026]/78 py-4 backdrop-blur-md sm:py-5">
+      <div className="porcelain-card-surface porcelain-sharp-frame relative overflow-hidden rounded-sm">
+        <div className="grid grid-cols-4 divide-x divide-[#C9931A]/30 py-5 sm:py-6">
           {units.map((u) => (
             <div key={u.label} className="flex flex-col items-center justify-center px-2">
               <span
-                className="text-gold-gradient gold-glow-text text-3xl leading-none font-semibold tabular-nums sm:text-[42px]"
+                className="text-crimson-sharp text-3xl leading-none font-bold sm:text-[42px]"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 {u.value}
               </span>
-              <span className="mt-2 text-[11px] tracking-[0.12em] text-[#DCE6F5]/82 sm:text-xs">
+              <span className="mt-2 text-[11px] font-semibold tracking-[0.12em] text-[#B3780A] sm:text-xs">
                 {u.label}
               </span>
             </div>

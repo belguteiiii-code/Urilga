@@ -2,119 +2,175 @@
 
 @theme {
   --font-display: "Cormorant Garamond", "Noto Serif", Georgia, serif;
+  --font-script: "Lobster", "Cormorant Garamond", Georgia, serif;
   --font-serif-body: "Noto Serif", Georgia, serif;
   --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
 
-  --color-midnight: #040a18;
-  --color-midnight-soft: #07132b;
-  --color-royal: #0f2857;
-  --color-royal-bright: #1b428a;
-  --color-gold: #e5c168;
-  --color-gold-light: #fae7a5;
-  --color-gold-deep: #a97f2b;
-  --color-silver: #d9e4f2;
+  --color-crimson-deep: #1a0408;
+  --color-crimson-velvet: #2e070e;
+  --color-crimson-royal: #4f0c18;
+  --color-crimson-bright: #7a1426;
+  --color-gold: #f5c542;
+  --color-gold-light: #fff0a8;
+  --color-gold-deep: #b87f14;
+  --color-ivory: #fff6e5;
 }
 
 @layer base {
   html {
-    background-color: #040a18;
-    color: #f1f5fb;
+    background-color: #1a0408;
+    color: #fff6e5;
     font-family: var(--font-sans);
     overflow-x: hidden;
     scroll-behavior: auto;
   }
 
   body {
-    background-color: #040a18;
+    background-color: #1a0408;
     overflow-x: hidden;
     min-height: 100svh;
     font-feature-settings: "kern" 1, "liga" 1;
   }
 }
 
-/* Luxury gold text gradients */
+/* Radiant yellow-gold text gradients */
 .text-gold-gradient {
   background: linear-gradient(
-    120deg,
-    #c89b3c 0%,
-    #f6e095 28%,
-    #fff4c7 48%,
-    #e2bc61 72%,
-    #b7892e 100%
+    115deg,
+    #d4941e 0%,
+    #ffe37c 26%,
+    #fff7cf 48%,
+    #f6c43e 72%,
+    #bd8113 100%
   );
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: gold-shimmer 7s linear infinite;
-}
-
-.text-silver-gradient {
-  background: linear-gradient(180deg, #ffffff 0%, #dce6f5 60%, #9fb3cf 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  animation: gold-shimmer 6.2s linear infinite;
 }
 
 .gold-glow-text {
   text-shadow:
-    0 0 18px rgba(229, 193, 104, 0.34),
-    0 0 42px rgba(229, 193, 104, 0.16),
-    0 2px 12px rgba(2, 6, 18, 0.85);
+    0 0 22px rgba(245, 197, 66, 0.42),
+    0 0 48px rgba(245, 197, 66, 0.2),
+    0 3px 14px rgba(18, 2, 5, 0.9);
 }
 
-.silver-glow-text {
+.ivory-glow-text {
   text-shadow:
-    0 0 16px rgba(217, 228, 242, 0.28),
-    0 2px 14px rgba(2, 6, 18, 0.9);
+    0 0 18px rgba(255, 224, 150, 0.24),
+    0 2px 14px rgba(18, 2, 5, 0.92);
 }
 
+/* Velvet crimson & engraved gold card surfaces */
 .invitation-card-surface {
   background: linear-gradient(
     180deg,
-    rgba(11, 28, 63, 0.78) 0%,
-    rgba(5, 14, 34, 0.88) 55%,
-    rgba(4, 11, 28, 0.92) 100%
+    rgba(68, 12, 22, 0.8) 0%,
+    rgba(42, 7, 13, 0.88) 54%,
+    rgba(28, 4, 9, 0.93) 100%
   );
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 32px 90px rgba(1, 5, 15, 0.78),
-    0 0 0 1px rgba(229, 193, 104, 0.14),
-    inset 0 1px 0 rgba(250, 231, 165, 0.28),
-    inset 0 -1px 0 rgba(229, 193, 104, 0.16);
+    0 32px 90px rgba(12, 1, 4, 0.8),
+    0 0 0 1px rgba(245, 197, 66, 0.16),
+    inset 0 1px 0 rgba(255, 240, 168, 0.3),
+    inset 0 -1px 0 rgba(245, 197, 66, 0.18);
 }
 
 .invitation-foil-frame {
-  border: 1px solid rgba(229, 193, 104, 0.42);
+  border: 1px solid rgba(245, 197, 66, 0.5);
   box-shadow:
-    0 28px 80px rgba(0, 4, 14, 0.72),
-    0 0 42px rgba(229, 193, 104, 0.08),
-    inset 0 0 0 6px rgba(4, 10, 24, 0.35),
-    inset 0 0 0 7px rgba(229, 193, 104, 0.18);
-}
-
-.gold-hairline-border {
-  border: 1px solid rgba(229, 193, 104, 0.32);
+    0 28px 80px rgba(12, 1, 4, 0.78),
+    0 0 46px rgba(245, 197, 66, 0.13),
+    inset 0 0 0 6px rgba(26, 4, 8, 0.42),
+    inset 0 0 0 7px rgba(245, 197, 66, 0.24);
 }
 
 .ceremonial-medallion {
-  background: radial-gradient(circle at 35% 30%, rgba(28, 59, 118, 0.92) 0%, rgba(7, 20, 46, 0.96) 100%);
-  border: 1px solid rgba(240, 208, 122, 0.62);
+  background: radial-gradient(circle at 35% 30%, #7d1527 0%, #3a0711 100%);
+  border: 1px solid rgba(255, 222, 122, 0.72);
   box-shadow:
-    0 0 28px rgba(229, 193, 104, 0.22),
-    inset 0 1px 0 rgba(255, 245, 204, 0.3);
+    0 0 30px rgba(245, 197, 66, 0.28),
+    inset 0 1px 0 rgba(255, 246, 200, 0.38);
 }
 
-/* Shimmer, sway, and ceremonial entrance animations */
+/* Crisp sharp white, crimson red & golden yellow stationery card */
+.porcelain-card-surface {
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf8 58%, #fff7e6 100%);
+  box-shadow:
+    0 26px 70px rgba(14, 1, 4, 0.58),
+    0 0 0 1px rgba(217, 155, 38, 0.32),
+    inset 0 1px 0 #ffffff;
+}
+
+.porcelain-sharp-frame {
+  border: 2px solid #c9931a;
+  box-shadow:
+    0 26px 70px rgba(14, 1, 4, 0.62),
+    0 0 38px rgba(245, 197, 66, 0.22),
+    inset 0 0 0 5px #ffffff,
+    inset 0 0 0 6.5px #a8142c;
+}
+
+.ruby-gold-medallion {
+  background: linear-gradient(145deg, #d41f3c 0%, #990f25 60%, #73091a 100%);
+  border: 2px solid #e5b22a;
+  box-shadow:
+    0 10px 24px rgba(153, 15, 37, 0.34),
+    0 0 0 3px rgba(229, 178, 42, 0.2),
+    inset 0 1px 0 rgba(255, 232, 166, 0.45);
+}
+
+.text-crimson-sharp {
+  color: #8f0e23;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lining-tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Shimmer, glint, sparkle, and ceremonial motion */
 @keyframes gold-shimmer {
   0% {
     background-position: 0% center;
   }
   100% {
     background-position: 220% center;
+  }
+}
+
+@keyframes foil-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  42% {
+    transform: translateX(180%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(180%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes glitter-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(45deg);
   }
 }
 
@@ -135,18 +191,6 @@
   }
   50% {
     transform: rotate(-2.6deg);
-  }
-}
-
-@keyframes star-twinkle {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.9);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
   }
 }
 
@@ -177,11 +221,11 @@
   0%,
   100% {
     opacity: 0.45;
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
   50% {
-    opacity: 0.85;
-    transform: scale(1.06);
+    opacity: 0.92;
+    transform: scale(1.09);
   }
 }
 
@@ -193,7 +237,7 @@
   }
   50% {
     opacity: 1;
-    transform: scale(1.15);
+    transform: scale(1.18);
   }
 }
 
@@ -201,12 +245,47 @@
   0%,
   100% {
     transform: translateY(0px);
-    opacity: 0.65;
+    opacity: 0.7;
   }
   50% {
     transform: translateY(7px);
     opacity: 1;
   }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes seal-pulse-gold {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(196, 22, 49, 0.65),
+      0 0 28px rgba(255, 228, 130, 0.48),
+      0 14px 32px rgba(48, 4, 10, 0.62);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    box-shadow:
+      0 0 0 18px rgba(196, 22, 49, 0),
+      0 0 46px rgba(230, 43, 71, 0.58),
+      0 16px 38px rgba(48, 4, 10, 0.72);
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+.animate-foil-sweep {
+  animation: foil-sweep 3.8s ease-in-out infinite;
+}
+
+.animate-glitter {
+  animation: glitter-twinkle 2.4s ease-in-out infinite;
 }
 
 .animate-sway {
@@ -219,28 +298,32 @@
   animation: gentle-sway-alt 6.4s ease-in-out infinite;
 }
 
-.animate-twinkle {
-  animation: star-twinkle 3.8s ease-in-out infinite;
-}
-
 .animate-float-slow {
-  animation: float-slow 6.5s ease-in-out infinite;
+  animation: float-slow 6.2s ease-in-out infinite;
 }
 
 .animate-hero-reveal {
-  animation: hero-reveal 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: hero-reveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-halo-breathe {
-  animation: halo-breathe 5.5s ease-in-out infinite;
+  animation: halo-breathe 4.8s ease-in-out infinite;
 }
 
 .animate-tree-light {
-  animation: tree-light-flicker 2.8s ease-in-out infinite;
+  animation: tree-light-flicker 2.6s ease-in-out infinite;
 }
 
 .animate-chevron-bob {
   animation: scroll-chevron-bob 2.2s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 16s linear infinite;
+}
+
+.animate-seal-pulse {
+  animation: seal-pulse-gold 2.2s ease-in-out infinite;
 }
 
 /* Smooth reveal classes controlled by IntersectionObserver */
@@ -305,53 +388,35 @@
 }
 
 .envelope-letter.is-rising {
-  transform: translateY(-48%) scale(1.04);
+  transform: translateY(-50%) scale(1.05);
 }
 
-@keyframes seal-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 0 rgba(229, 193, 104, 0.45),
-      0 12px 30px rgba(0, 0, 0, 0.55);
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    box-shadow:
-      0 0 0 12px rgba(229, 193, 104, 0),
-      0 16px 38px rgba(229, 193, 104, 0.38);
-    transform: translate(-50%, -50%) scale(1.05);
-  }
-}
-
-.animate-seal-pulse {
-  animation: seal-pulse 2.6s ease-in-out infinite;
-}
-
-/* Refined custom scrollbar */
+/* Refined crimson & gold scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #040a18;
+  background: #1a0408;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(229, 193, 104, 0.45), rgba(169, 127, 43, 0.3));
+  background: linear-gradient(180deg, rgba(245, 197, 66, 0.6), rgba(184, 127, 20, 0.38));
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(229, 193, 104, 0.72);
+  background: rgba(255, 224, 122, 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-sway,
   .animate-sway-alt,
-  .animate-twinkle,
   .animate-float-slow,
   .animate-halo-breathe,
   .animate-tree-light,
   .animate-chevron-bob,
   .animate-seal-pulse,
+  .animate-foil-sweep,
+  .animate-glitter,
+  .animate-spin-slow,
   .text-gold-gradient {
     animation: none;
   }

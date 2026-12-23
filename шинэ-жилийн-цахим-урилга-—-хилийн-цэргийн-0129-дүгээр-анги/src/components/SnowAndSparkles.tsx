@@ -40,9 +40,9 @@ interface FireworkParticle {
 }
 
 const FIREWORK_PALETTES = [
-  ['#FFF6CC', '#FBE8A6', '#E5C168', '#D4A138'],
-  ['#FFFFFF', '#DCE6F5', '#A9C4EB', '#FBE8A6'],
-  ['#FFF3C4', '#E5C168', '#89B2FF', '#DCE6F5'],
+  ['#FFF7CC', '#FFE27A', '#F5C542', '#D99B26'],
+  ['#FFFFFF', '#FFF0B2', '#F5C542', '#FF6B7D'],
+  ['#FFF8D6', '#FFD95A', '#F0A82E', '#FFE999'],
 ];
 
 export function triggerFireworkBurst(x?: number, y?: number) {

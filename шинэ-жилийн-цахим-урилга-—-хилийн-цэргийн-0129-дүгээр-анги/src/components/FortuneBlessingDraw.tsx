@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { RefreshCw, Sparkles } from 'lucide-react';
-import { FrameCorners, GoldenDivider } from './Ornaments';
+import { CrimsonGoldDivider, PorcelainCorners } from './Ornaments';
 import { triggerFireworkBurst } from './SnowAndSparkles';
 
 interface BlessingFortune {
@@ -63,28 +63,24 @@ export function FortuneBlessingDraw() {
   };
 
   return (
-    <div className="invitation-card-surface invitation-foil-frame relative overflow-hidden rounded-sm px-6 py-12 text-center sm:px-12 sm:py-16">
-      <FrameCorners />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full bg-[#E5C168]/10 blur-3xl"
-      />
+    <div className="porcelain-card-surface porcelain-sharp-frame relative overflow-hidden rounded-sm px-6 py-12 text-center sm:px-12 sm:py-16">
+      <PorcelainCorners />
 
-      <p className="mb-2 text-xs font-medium tracking-[0.22em] text-[#E5C168]/90">
+      <p className="relative mb-2 text-xs font-bold tracking-[0.22em] text-[#B81631]">
         БАЯРЫН ОНЦГОЙ БЭЛЭГ
       </p>
       <h3
-        className="text-gold-gradient gold-glow-text text-balance text-3xl font-semibold tracking-[0.04em] sm:text-4xl"
+        className="text-crimson-sharp relative text-balance text-3xl font-bold tracking-[0.03em] sm:text-4xl"
         style={{ fontFamily: 'var(--font-display)' }}
       >
         Шинэ оны ерөөл сугалах
       </h3>
-      <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#DCE6F5]/78 sm:text-sm">
+      <p className="relative mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#5C3A3F] sm:text-sm">
         Гурван алтан картаас нэгийг сонгон дарж, 2027 оныхоо өлзийтэй ерөөлийг нээгээрэй.
       </p>
-      <GoldenDivider className="mx-auto my-7 max-w-[200px]" />
+      <CrimsonGoldDivider className="relative mx-auto my-7 max-w-[200px]" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+      <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
         {deck.map((item, idx) => {
           const isFlipped = flippedIndex === idx;
           const isMuted = flippedIndex !== null && !isFlipped;
@@ -101,33 +97,33 @@ export function FortuneBlessingDraw() {
                 onClick={(e) => handleCardClick(idx, e)}
                 disabled={flippedIndex !== null && !isFlipped}
                 aria-label={isFlipped ? item.title : `${idx + 1}-р ерөөлийн картыг нээх`}
-                className={`preserve-3d relative h-full w-full cursor-pointer rounded-sm text-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE8A6] ${
+                className={`preserve-3d relative h-full w-full cursor-pointer rounded-sm text-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B81631] ${
                   isFlipped ? 'rotate-y-180' : 'hover:-translate-y-1.5'
                 }`}
               >
-                {/* Facedown royal-blue & gold embossed front */}
-                <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-sm border border-[#E5C168]/55 bg-gradient-to-b from-[#10295A] via-[#091A3C] to-[#050E22] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.52)]">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E5C168]/55 bg-[#E5C168]/10 text-[#FBE8A6]">
-                    <Sparkles className="h-6 w-6" strokeWidth={1.6} />
+                {/* Facedown sharp ruby-red & gold card front */}
+                <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-sm border-2 border-[#D49A1F] bg-gradient-to-b from-[#B81631] via-[#8F0E23] to-[#630716] p-5 shadow-[0_12px_28px_rgba(143,14,35,0.3)]">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#FFE38A] bg-[#5C0614]/55 text-[#FFF0A8]">
+                    <Sparkles className="h-6 w-6" strokeWidth={1.75} />
                   </div>
                   <span
-                    className="mt-4 text-lg font-semibold tracking-[0.06em] text-[#FBE8A6]"
+                    className="lining-tabular mt-4 text-lg font-bold tracking-[0.06em] text-[#FFF0A8]"
                     style={{ fontFamily: 'var(--font-display)' }}
                   >
                     {idx + 1}-р ерөөл
                   </span>
-                  <span className="mt-1.5 text-[11px] tracking-[0.08em] text-[#DCE6F5]/70">
+                  <span className="mt-1.5 text-[11px] font-medium tracking-[0.08em] text-[#FFE8BC]/90">
                     Дарж нээх
                   </span>
                 </div>
 
-                {/* Flipped golden revealed blessing */}
-                <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-sm border border-[#FBE8A6]/80 bg-gradient-to-b from-[#1C3870] via-[#0E224A] to-[#071530] p-5 shadow-[0_0_32px_rgba(229,193,104,0.35)]">
-                  <span className="mb-2 text-[11px] font-medium tracking-[0.16em] text-[#FBE8A6]">
+                {/* Flipped crisp white & gold revealed blessing */}
+                <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-sm border-2 border-[#C9931A] bg-gradient-to-b from-[#FFFFFF] to-[#FFF6E0] p-5 shadow-[0_12px_30px_rgba(143,14,35,0.22)]">
+                  <span className="mb-2 text-[11px] font-bold tracking-[0.16em] text-[#B81631]">
                     {item.title}
                   </span>
                   <p
-                    className="text-sm leading-relaxed text-[#FFF9E6] sm:text-[15px]"
+                    className="text-sm leading-relaxed font-medium text-[#4D0A16] sm:text-[15px]"
                     style={{ fontFamily: 'var(--font-serif-body)' }}
                   >
                     {item.text}
@@ -140,11 +136,11 @@ export function FortuneBlessingDraw() {
       </div>
 
       {flippedIndex !== null && (
-        <div className="mt-8 flex justify-center">
+        <div className="relative mt-8 flex justify-center">
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-sm border border-[#E5C168]/45 px-5 py-2 text-xs font-medium tracking-[0.06em] text-[#FBE8A6] transition-colors hover:bg-[#E5C168]/16 whitespace-nowrap"
+            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-sm border-2 border-[#B81631] bg-[#FFFFFF] px-5 py-2 text-xs font-bold tracking-[0.06em] text-[#9E0F26] transition-colors hover:bg-[#B81631] hover:text-[#FFF8E5] whitespace-nowrap"
           >
             <RefreshCw className="h-3.5 w-3.5 shrink-0" />
             <span>Дахин сугалах</span>
