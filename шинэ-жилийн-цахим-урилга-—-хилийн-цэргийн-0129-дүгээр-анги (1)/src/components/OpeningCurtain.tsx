@@ -126,21 +126,27 @@ export function OpeningCurtain({
         }`}
       >
         <p
-          className="text-gold-gradient gold-glow-text mb-2 text-2xl font-semibold tracking-[0.06em] sm:text-3xl"
+          className="text-gold-gradient gold-glow-text mb-2 py-1 text-3xl leading-[1.22] font-normal tracking-[0.02em] sm:text-4xl"
+          style={{ fontFamily: 'var(--font-script)' }}
+        >
+          Хүндэтгэлийн Урилга
+        </p>
+        <p
+          className="mb-1 text-xs font-semibold tracking-[0.28em] text-[#FFE899] sm:text-sm"
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          ХҮНДЭТГЭЛИЙН УРИЛГА
+          WINTER MAGIC
         </p>
         {guestName ? (
           <p
-            className="ivory-glow-text text-lg font-medium tracking-[0.06em] text-[#FFF6E5] sm:text-xl"
+            className="ivory-glow-text text-base font-medium tracking-[0.06em] text-[#FFF6E5] sm:text-lg"
             style={{ fontFamily: 'var(--font-serif-body)' }}
           >
             Эрхэм хүндэт <span className="text-[#FFE484]">{guestName}</span> танд
           </p>
         ) : (
           <p
-            className="ivory-glow-text text-sm font-medium tracking-[0.14em] text-[#FFE8BC] sm:text-base"
+            className="ivory-glow-text text-xs font-medium tracking-[0.14em] text-[#FFE8BC]/90 sm:text-sm"
             style={{ fontFamily: 'var(--font-serif-body)' }}
           >
             ХИЛИЙН ЦЭРГИЙН 0129 ДҮГЭЭР АНГИ
@@ -199,12 +205,18 @@ export function OpeningCurtain({
             />
             <CeremonialCrest className="mb-2 h-11 w-11 sm:h-12 sm:w-12" />
             <p
-              className="text-gold-gradient gold-glow-text text-lg leading-snug font-semibold tracking-[0.05em] sm:text-xl"
+              className="text-gold-gradient gold-glow-text py-0.5 text-xl leading-[1.2] font-normal tracking-[0.02em] sm:text-2xl"
+              style={{ fontFamily: 'var(--font-script)' }}
+            >
+              Хүндэтгэлийн Урилга
+            </p>
+            <p
+              className="mt-0.5 text-[10px] font-semibold tracking-[0.26em] text-[#FFE899] sm:text-[11px]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              ХҮНДЭТГЭЛИЙН УРИЛГА
+              WINTER MAGIC
             </p>
-            <GoldenDivider className="mx-auto my-2 max-w-[150px]" />
+            <GoldenDivider className="mx-auto my-2 max-w-[140px]" />
             <p
               className="text-[10px] font-medium tracking-[0.12em] text-[#FFF0CE] sm:text-[11px]"
               style={{ fontFamily: 'var(--font-serif-body)' }}

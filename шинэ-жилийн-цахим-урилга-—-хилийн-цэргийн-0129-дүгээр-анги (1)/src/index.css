@@ -2,6 +2,7 @@
 
 @theme {
   --font-display: "Cormorant Garamond", "Noto Serif", Georgia, serif;
+  --font-script: "Lobster", "Cormorant Garamond", Georgia, serif;
   --font-serif-body: "Noto Serif", Georgia, serif;
   --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
 

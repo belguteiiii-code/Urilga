@@ -4,7 +4,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarDays, ChevronDown, Clock, MapPin, Sparkles } from 'lucide-react';
+import { CalendarDays, ChevronDown, Clock, MapPin, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { voiceNarration, type VoiceState } from './audio/voiceNarration';
 import { youtubeMusic } from './audio/youtubeMusic';
 import { ControlBar } from './components/ControlBar';
 import { CountdownTimer } from './components/CountdownTimer';
@@ -51,25 +52,42 @@ export default function App() {
   const [replayKey, setReplayKey] = useState(0);
   const [guestName] = useState<string>(loadGuestNameFromUrl);
   const [visibleSections, setVisibleSections] = useState<Record<string, boolean>>({});
+  const [voiceState, setVoiceState] = useState<VoiceState>({
+    isPlaying: false,
+    phraseIndex: -1,
+    progress: 0,
+  });
 
   const autoScrollRef = useRef(false);
+  const isMusicPlayingRef = useRef(false);
   const scrollAccumulatorRef = useRef(0);
   const startTimerRef = useRef<number | null>(null);
   const replayTimerRef = useRef<number | null>(null);
+  const voiceDelayTimerRef = useRef<number | null>(null);
   const finaleFiredRef = useRef(false);
+  const voiceAutoPlayedRef = useRef(false);
   const ytContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     youtubeMusic.setStatusListener(setIsMusicPlaying);
     youtubeMusic.init(ytContainerRef.current);
+
+    voiceNarration.setListener(setVoiceState);
+
     return () => {
       youtubeMusic.setStatusListener(null);
+      voiceNarration.setListener(null);
+      voiceNarration.setOnEnded(null);
     };
   }, []);
 
   useEffect(() => {
     autoScrollRef.current = isAutoScrolling;
   }, [isAutoScrolling]);
+
+  useEffect(() => {
+    isMusicPlayingRef.current = isMusicPlaying;
+  }, [isMusicPlaying]);
 
   // Observe section visibility for smooth editorial reveal transitions
   useEffect(() => {
@@ -97,6 +115,47 @@ export default function App() {
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [replayKey, hasOpened]);
+
+  // Trigger invitation voiceover 2s after Section 2 enters view without stopping auto-scroll
+  useEffect(() => {
+    if (!hasOpened) return;
+    const messageEl = document.getElementById('invitation-message');
+    if (!messageEl) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (
+            entry.isIntersecting &&
+            !voiceAutoPlayedRef.current &&
+            isMusicPlayingRef.current &&
+            !voiceNarration.getPlaying()
+          ) {
+            voiceAutoPlayedRef.current = true;
+            if (voiceDelayTimerRef.current !== null) {
+              window.clearTimeout(voiceDelayTimerRef.current);
+            }
+            voiceDelayTimerRef.current = window.setTimeout(() => {
+              voiceDelayTimerRef.current = null;
+              if (isMusicPlayingRef.current && !voiceNarration.getPlaying()) {
+                void voiceNarration.play();
+              }
+            }, 2000);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(messageEl);
+    return () => {
+      observer.disconnect();
+      if (voiceDelayTimerRef.current !== null) {
+        window.clearTimeout(voiceDelayTimerRef.current);
+        voiceDelayTimerRef.current = null;
+      }
+    };
+  }, [hasOpened, replayKey]);
 
   // Track vertical reading progress bar (compositor-only scaleX)
   useEffect(() => {
@@ -192,11 +251,14 @@ export default function App() {
     return () => {
       if (startTimerRef.current !== null) window.clearTimeout(startTimerRef.current);
       if (replayTimerRef.current !== null) window.clearTimeout(replayTimerRef.current);
+      if (voiceDelayTimerRef.current !== null) window.clearTimeout(voiceDelayTimerRef.current);
+      voiceNarration.destroy();
       youtubeMusic.destroy();
     };
   }, []);
 
   const handleUserStartMusic = useCallback((withMusic: boolean) => {
+    voiceNarration.prime();
     if (withMusic) {
       youtubeMusic.start();
     }
@@ -205,6 +267,8 @@ export default function App() {
   const handleOpenInvitation = useCallback((withMusic: boolean) => {
     setIsOpening(true);
     finaleFiredRef.current = false;
+    voiceAutoPlayedRef.current = false;
+    voiceNarration.prime();
     window.scrollTo({ top: 0, behavior: 'auto' });
     scrollAccumulatorRef.current = 0;
 
@@ -231,6 +295,8 @@ export default function App() {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     if (window.scrollY >= maxScroll - 16) {
       finaleFiredRef.current = false;
+      voiceAutoPlayedRef.current = false;
+      voiceNarration.stop();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       scrollAccumulatorRef.current = 0;
       if (replayTimerRef.current !== null) window.clearTimeout(replayTimerRef.current);
@@ -247,6 +313,12 @@ export default function App() {
     setIsAutoScrolling(false);
     setVisibleSections({});
     finaleFiredRef.current = false;
+    voiceAutoPlayedRef.current = false;
+    if (voiceDelayTimerRef.current !== null) {
+      window.clearTimeout(voiceDelayTimerRef.current);
+      voiceDelayTimerRef.current = null;
+    }
+    voiceNarration.stop();
     if (replayTimerRef.current !== null) window.clearTimeout(replayTimerRef.current);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -264,11 +336,30 @@ export default function App() {
 
   const handleToggleMusic = useCallback(() => {
     if (isMusicPlaying) {
+      if (voiceDelayTimerRef.current !== null) {
+        window.clearTimeout(voiceDelayTimerRef.current);
+        voiceDelayTimerRef.current = null;
+      }
+      voiceNarration.stop();
       youtubeMusic.stop();
     } else {
+      voiceNarration.prime();
       youtubeMusic.start();
     }
   }, [isMusicPlaying]);
+
+  const handleToggleVoice = useCallback(() => {
+    if (voiceDelayTimerRef.current !== null) {
+      window.clearTimeout(voiceDelayTimerRef.current);
+      voiceDelayTimerRef.current = null;
+    }
+    if (voiceNarration.getPlaying()) {
+      voiceNarration.stop();
+      return;
+    }
+    voiceAutoPlayedRef.current = true;
+    void voiceNarration.play();
+  }, []);
 
   const handleScrollDownClick = useCallback(() => {
     const nextSection = document.getElementById('invitation-message');
@@ -330,7 +421,7 @@ export default function App() {
         <section
           key={`hero-${replayKey}`}
           id="opening"
-          className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-5 py-20 text-center"
+          className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-5 pt-16 pb-10 text-center sm:pt-20 sm:pb-12"
         >
           {/* Full-bleed crimson & gold gala hall backdrop */}
           <div className="pointer-events-none absolute inset-0">
@@ -347,7 +438,7 @@ export default function App() {
               className="block h-full w-full object-cover object-center opacity-72 md:hidden"
             />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(104,16,32,0.52)_0%,rgba(34,5,11,0.82)_58%,rgba(22,3,7,0.97)_100%)]" />
-            <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#1A0408] via-[#1A0408]/80 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#1A0408] via-[#1A0408]/80 to-transparent" />
           </div>
 
           <HangingOrnaments />
@@ -363,7 +454,7 @@ export default function App() {
           {/* Central ceremonial opening content */}
           <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
             <div
-              className="animate-hero-reveal animate-float-slow relative mb-7"
+              className="animate-hero-reveal animate-float-slow relative mb-5"
               style={{ animationDelay: '80ms' }}
             >
               <div
@@ -383,44 +474,69 @@ export default function App() {
             )}
 
             <h1
-              className="animate-hero-reveal text-gold-gradient gold-glow-text max-w-2xl text-balance text-4xl leading-[1.15] font-semibold tracking-[0.05em] sm:text-5xl md:text-6xl"
-              style={{ fontFamily: 'var(--font-display)', animationDelay: '260ms' }}
+              className="animate-hero-reveal text-gold-gradient gold-glow-text max-w-3xl text-balance px-2 py-2 text-5xl leading-[1.22] font-normal tracking-[0.01em] sm:text-6xl md:text-7xl"
+              style={{ fontFamily: 'var(--font-script)', animationDelay: '260ms' }}
             >
-              ХҮНДЭТГЭЛИЙН УРИЛГА
+              Хүндэтгэлийн Урилга
             </h1>
 
+            {/* Calligraphic golden swoosh flourish echoing Monstay Regular */}
+            <svg
+              viewBox="0 0 280 24"
+              fill="none"
+              aria-hidden="true"
+              className="animate-hero-reveal mx-auto mt-1 h-5 w-52 text-[#FFE28A] opacity-90 sm:w-64"
+              style={{ animationDelay: '340ms' }}
+            >
+              <path
+                d="M12 14C62 24 122 2 184 12C216 17 248 16 268 7"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <circle cx="12" cy="14" r="2.2" fill="#FFF0A8" />
+              <circle cx="268" cy="7" r="2.2" fill="#FFF0A8" />
+            </svg>
+
+            <p
+              className="animate-hero-reveal text-gold-gradient gold-glow-text mt-3 text-xl font-semibold tracking-[0.28em] sm:text-2xl md:text-[28px]"
+              style={{ fontFamily: 'var(--font-display)', animationDelay: '400ms' }}
+            >
+              WINTER MAGIC
+            </p>
+
             <div
-              className="animate-hero-reveal my-7 w-full max-w-sm"
-              style={{ animationDelay: '400ms' }}
+              className="animate-hero-reveal my-5 w-full max-w-sm"
+              style={{ animationDelay: '480ms' }}
             >
               <GoldenDivider />
             </div>
 
             <p
               className="animate-hero-reveal ivory-glow-text max-w-xl text-balance text-lg font-medium tracking-[0.12em] text-[#FFF8EB] sm:text-xl md:text-2xl"
-              style={{ fontFamily: 'var(--font-serif-body)', animationDelay: '520ms' }}
+              style={{ fontFamily: 'var(--font-serif-body)', animationDelay: '560ms' }}
             >
               ХИЛИЙН ЦЭРГИЙН 0129 ДҮГЭЭР АНГИ
             </p>
-          </div>
 
-          {/* Gentle downward scroll indicator */}
-          <button
-            type="button"
-            onClick={handleScrollDownClick}
-            aria-label="Доош гүйлгэх"
-            className="animate-chevron-bob absolute bottom-20 z-10 inline-flex cursor-pointer flex-col items-center gap-1.5 text-[#FFE28A]/90 transition-colors hover:text-[#FFF8D6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFF0A8] sm:bottom-24"
-          >
-            <span className="text-[11px] tracking-[0.18em]">УРИЛГА ҮЗЭХ</span>
-            <ChevronDown className="h-5 w-5" />
-          </button>
+            {/* Gentle downward scroll indicator in normal flow so it never overlaps text */}
+            <button
+              type="button"
+              onClick={handleScrollDownClick}
+              aria-label="Доош гүйлгэх"
+              className="animate-chevron-bob relative z-10 mt-8 inline-flex cursor-pointer flex-col items-center gap-1.5 text-[#FFE28A]/90 transition-colors hover:text-[#FFF8D6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFF0A8] sm:mt-10"
+            >
+              <span className="text-[11px] tracking-[0.18em]">УРИЛГА ҮЗЭХ</span>
+              <ChevronDown className="h-5 w-5" />
+            </button>
+          </div>
         </section>
 
         {/* SECTION 2 – INVITATION MESSAGE */}
         <section
           id="invitation-message"
           data-reveal-section="message"
-          className="relative flex min-h-[72svh] w-full items-center justify-center overflow-hidden px-5 py-20 sm:px-8 sm:py-28"
+          className="relative flex w-full items-center justify-center overflow-hidden px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-24"
         >
           <div
             aria-hidden="true"
@@ -439,18 +555,94 @@ export default function App() {
             <div className="porcelain-card-surface porcelain-sharp-frame relative overflow-hidden rounded-sm px-7 py-14 text-center sm:px-14 sm:py-20">
               <PorcelainCorners />
 
-              <CrimsonGoldDivider className="relative mx-auto mb-10 max-w-[220px]" />
+              <p
+                className="text-crimson-sharp mb-4 text-sm font-bold tracking-[0.28em] sm:text-base"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                WINTER MAGIC
+              </p>
+
+              <CrimsonGoldDivider className="relative mx-auto mb-9 max-w-[220px]" />
 
               <p
                 className="relative mx-auto max-w-[50ch] text-balance text-lg leading-[1.98] font-medium text-[#6B0A1A] sm:text-xl sm:leading-[2.08] md:text-[22px]"
                 style={{ fontFamily: 'var(--font-serif-body)' }}
               >
-                Эрхэм хүндэт офицер, ахлагч, бие бүрэлдэхүүн, ахмад хилчид, зочид төлөөлөгч та
-                бүхнийг улиран одож буй оноо үдэж, угтан ирж буй шинэ оноо баяр хөөр, амжилт
-                бүтээлээр дүүрэн угтах шинэ жилийн баярын цэнгүүнд хүрэлцэн ирэхийг урьж байна.
+                <span
+                  className={`transition-colors duration-500 ${
+                    voiceState.isPlaying
+                      ? voiceState.phraseIndex === 0
+                        ? 'text-[#9C0B23] [text-shadow:0_0_16px_rgba(218,165,32,0.42)]'
+                        : 'text-[#6B0A1A]/52'
+                      : 'text-[#6B0A1A]'
+                  }`}
+                >
+                  Эрхэм хүндэт офицер, ахлагч, ажилтан, алба хаагчид,{' '}
+                </span>
+                <span
+                  className={`transition-colors duration-500 ${
+                    voiceState.isPlaying
+                      ? voiceState.phraseIndex === 1
+                        ? 'text-[#9C0B23] [text-shadow:0_0_16px_rgba(218,165,32,0.42)]'
+                        : 'text-[#6B0A1A]/52'
+                      : 'text-[#6B0A1A]'
+                  }`}
+                >
+                  ахмад хилчид, зочид төлөөлөгч та бүхнийг улиран одож буй хуучин оноо үдэж,{' '}
+                </span>
+                <span
+                  className={`transition-colors duration-500 ${
+                    voiceState.isPlaying
+                      ? voiceState.phraseIndex === 2
+                        ? 'text-[#9C0B23] [text-shadow:0_0_16px_rgba(218,165,32,0.42)]'
+                        : 'text-[#6B0A1A]/52'
+                      : 'text-[#6B0A1A]'
+                  }`}
+                >
+                  ирж буй шинэ оноо баяр хөөр, амжилт бүтээлээр дүүрэн угтах баярын цэнгүүнд
+                  хүрэлцэн ирэхийг урьж байна.
+                </span>
               </p>
 
-              <CrimsonGoldDivider className="relative mx-auto mt-10 max-w-[220px]" />
+              {/* Subtle voice narration progress track & replay control */}
+              <div className="relative mx-auto mt-8 flex max-w-xs flex-col items-center gap-3">
+                <div
+                  aria-hidden="true"
+                  className={`h-[2px] w-full overflow-hidden rounded-full bg-[#C9931A]/20 transition-opacity duration-300 ${
+                    voiceState.isPlaying ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  <div
+                    className="h-full origin-left bg-gradient-to-r from-[#A8142C] via-[#E5B22A] to-[#A8142C] transition-transform duration-150 ease-linear"
+                    style={{ transform: `scaleX(${voiceState.progress})` }}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleToggleVoice}
+                  aria-label={voiceState.isPlaying ? 'Урилгын дууг зогсоох' : 'Урилгыг дуутай сонсох'}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-sm border px-4 py-2 text-xs font-semibold tracking-[0.12em] transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B81631] ${
+                    voiceState.isPlaying
+                      ? 'border-[#B81631] bg-[#8E0F24] text-[#FFF4CC] shadow-[0_6px_20px_rgba(142,15,36,0.28)]'
+                      : 'border-[#C9931A]/65 bg-white text-[#7A0E20] hover:border-[#B81631] hover:bg-[#FFF9E8]'
+                  }`}
+                >
+                  {voiceState.isPlaying ? (
+                    <>
+                      <VolumeX className="h-3.5 w-3.5 shrink-0" />
+                      <span>Дуу зогсоох</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5 shrink-0 text-[#B81631]" />
+                      <span>Урилга сонсох</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <CrimsonGoldDivider className="relative mx-auto mt-8 max-w-[220px]" />
             </div>
           </div>
         </section>

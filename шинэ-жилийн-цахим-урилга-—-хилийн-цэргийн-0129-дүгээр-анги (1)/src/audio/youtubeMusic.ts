@@ -56,9 +56,70 @@ class YouTubeBackgroundMusic {
   private apiLoadFailed = false;
   private fallbackTimer: number | null = null;
   private onStatusChange: ((playing: boolean) => void) | null = null;
+  private readonly normalVolume = 65;
+  private readonly duckedVolume = 13;
+  private currentVolume = 65;
+  private isDucked = false;
+  private rampTimer: number | null = null;
 
   public setStatusListener(cb: ((playing: boolean) => void) | null): void {
     this.onStatusChange = cb;
+  }
+
+  private clearRampTimer(): void {
+    if (this.rampTimer !== null) {
+      window.clearInterval(this.rampTimer);
+      this.rampTimer = null;
+    }
+  }
+
+  private rampYouTubeVolume(target: number, durationMs: number): void {
+    this.clearRampTimer();
+
+    if (!this.player || !this.isReady) {
+      this.currentVolume = target;
+      return;
+    }
+
+    const startVol = this.currentVolume;
+    const delta = target - startVol;
+    if (Math.abs(delta) < 1) {
+      this.currentVolume = target;
+      try {
+        this.player.setVolume(Math.round(target));
+      } catch {
+        // Ignore volume errors on restricted devices
+      }
+      return;
+    }
+
+    const startTime = performance.now();
+    this.rampTimer = window.setInterval(() => {
+      if (!this.player || !this.isReady) {
+        this.clearRampTimer();
+        return;
+      }
+      const progress = Math.min((performance.now() - startTime) / durationMs, 1);
+      // Smooth ease-out curve so ducking sounds natural behind narration
+      const eased = 1 - Math.pow(1 - progress, 2);
+      const nextVol = startVol + delta * eased;
+      this.currentVolume = nextVol;
+      try {
+        this.player.setVolume(Math.round(nextVol));
+      } catch {
+        // Ignore volume errors on restricted devices
+      }
+      if (progress >= 1) {
+        this.clearRampTimer();
+      }
+    }, 35);
+  }
+
+  public setDucking(ducked: boolean): void {
+    this.isDucked = ducked;
+    const nextTarget = ducked ? this.duckedVolume : this.normalVolume;
+    christmasMusic.setDucking(ducked);
+    this.rampYouTubeVolume(nextTarget, ducked ? 480 : 1000);
   }
 
   private emitStatus(playing: boolean): void {
@@ -106,8 +167,10 @@ class YouTubeBackgroundMusic {
             onReady: (e) => {
               this.isReady = true;
               this.isInitializing = false;
+              const initVol = this.isDucked ? this.duckedVolume : this.normalVolume;
+              this.currentVolume = initVol;
               try {
-                e.target.setVolume(75);
+                e.target.setVolume(initVol);
               } catch {
                 // Ignore volume errors on restricted devices
               }
@@ -211,7 +274,9 @@ class YouTubeBackgroundMusic {
     if (this.player && this.isReady) {
       try {
         this.player.unMute();
-        this.player.setVolume(75);
+        const startVol = this.isDucked ? this.duckedVolume : this.normalVolume;
+        this.currentVolume = startVol;
+        this.player.setVolume(startVol);
         this.player.playVideo();
         this.emitStatus(true);
       } catch {
@@ -248,6 +313,7 @@ class YouTubeBackgroundMusic {
   }
 
   public destroy(): void {
+    this.clearRampTimer();
     this.stop();
     if (this.player) {
       try {

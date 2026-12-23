@@ -128,8 +128,26 @@ class ChristmasMusicPlayer {
   private reverbNode: ConvolverNode | null = null;
   private timerId: number | null = null;
   private isPlaying = false;
+  private isDucked = false;
   private currentLoopStart = 0;
   private nextEventIndex = 0;
+  private readonly normalVolume = 0.62;
+  private readonly duckedVolume = 0.12;
+
+  private applyTargetGain(fadeSec: number): void {
+    if (!this.ctx || !this.masterGain || !this.isPlaying) return;
+    const now = this.ctx.currentTime;
+    const target = this.isDucked ? this.duckedVolume : this.normalVolume;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
+    this.masterGain.gain.linearRampToValueAtTime(target, now + fadeSec);
+  }
+
+  public setDucking(ducked: boolean): void {
+    if (this.isDucked === ducked) return;
+    this.isDucked = ducked;
+    this.applyTargetGain(ducked ? 0.45 : 0.95);
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -351,9 +369,10 @@ class ChristmasMusicPlayer {
     this.currentLoopStart = now + 0.15;
     this.nextEventIndex = 0;
 
+    const target = this.isDucked ? this.duckedVolume : this.normalVolume;
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
-    this.masterGain.gain.linearRampToValueAtTime(0.68, now + 1.4);
+    this.masterGain.gain.linearRampToValueAtTime(target, now + 1.4);
 
     this.schedule();
     if (this.timerId !== null) window.clearInterval(this.timerId);

@@ -1,4 +1,4 @@
-import { Award, Music4, Sparkles, Star, Users, Wine } from 'lucide-react';
+import { Award, Music4, PartyPopper, Sparkles, Star, Users, Wine } from 'lucide-react';
 import { CrimsonGoldDivider, PorcelainCorners } from './Ornaments';
 
 interface ProgramItem {
@@ -10,40 +10,46 @@ interface ProgramItem {
 
 const PROGRAM_ITEMS: ProgramItem[] = [
   {
-    time: '17:30',
+    time: '18:00',
     title: 'Зочид угтан авах',
     desc: 'Хүндэтгэлийн зураг авахуулах, баярын мэнд солилцох',
     icon: Users,
   },
   {
-    time: '18:00',
+    time: '18:30',
     title: 'Баярын нээлтийн ёслол',
     desc: 'Ангийн захирагчийн шинэ жилийн мэндчилгээ',
     icon: Star,
   },
   {
-    time: '18:30',
+    time: '19:00',
     title: 'Шагнал гардуулах ёслол',
-    desc: 'Оны шилдэг офицер, ахлагч, албан хаагчдыг алдаршуулах',
+    desc: 'Оны шилдэг офицер, ахлагч, ажилтан, алба хаагчдыг алдаршуулах',
     icon: Award,
   },
   {
-    time: '19:30',
+    time: '20:00',
     title: 'Баярын цэнгүүн, урлагийн тоглолт',
     desc: 'Хүндэтгэлийн зоог, урлагийн номерууд',
     icon: Wine,
   },
   {
-    time: '21:00',
-    title: 'Азын сугалаа, бэлэг гардуулах',
-    desc: 'Гэнэтийн бэлэг, баярын хөгжөөнт тэмцээн',
+    time: '21:15',
+    title: 'Азын сугалаа, хөгжөөнт тэмцээн',
+    desc: 'Гэнэтийн бэлэг, баярын бэлэг гардуулах',
     icon: Sparkles,
   },
   {
-    time: '22:00',
+    time: '22:15',
     title: 'Үдшийн бүжиг, ерөөлийн мөч',
-    desc: 'Шинэ оны хамтын зураг, баярын хаалт',
+    desc: 'Шинэ оны хамтын зураг, хөгжим бүжиг',
     icon: Music4,
+  },
+  {
+    time: '23:00',
+    title: 'Баярын хаалт',
+    desc: 'Үдэшлэгийн өндөрлөгөө, сайн сайхны ерөөл',
+    icon: PartyPopper,
   },
 ];
 
